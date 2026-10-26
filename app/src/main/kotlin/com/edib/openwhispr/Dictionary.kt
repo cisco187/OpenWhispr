@@ -7,9 +7,10 @@ import java.io.File
 object Dictionary {
     const val PREF_KEY = "dictionary_words"
 
-    data class Entry(val canonical: String, val aliases: List<String>) {
+    /** [replace] (written "|!") means the variants are always rewritten to [canonical]. */
+    data class Entry(val canonical: String, val aliases: List<String>, val replace: Boolean = false) {
         fun asLine(): String = if (aliases.isEmpty()) canonical
-        else "$canonical | ${aliases.joinToString(", ")}"
+        else "$canonical ${if (replace) "|!" else "|"} ${aliases.joinToString(", ")}"
     }
 
     fun parse(raw: String?): List<String> = parseEntries(raw).map(Entry::asLine)
@@ -21,7 +22,9 @@ object Dictionary {
             val canonical = parts.first().trim()
             if (canonical.isEmpty()) return@forEach
 
-            val aliases = parts.getOrNull(1).orEmpty()
+            val variants = parts.getOrNull(1).orEmpty().trimStart()
+            val replace = variants.startsWith('!')
+            val aliases = variants.removePrefix("!")
                 .split(',')
                 .map(String::trim)
                 .filter { it.isNotEmpty() && !it.equals(canonical, ignoreCase = true) }
@@ -29,9 +32,9 @@ object Dictionary {
             val key = canonical.lowercase()
             val previous = entries[key]
             entries[key] = if (previous == null) {
-                Entry(canonical, aliases)
+                Entry(canonical, aliases, replace)
             } else {
-                Entry(previous.canonical, (previous.aliases + aliases).distinctBy(String::lowercase))
+                Entry(previous.canonical, (previous.aliases + aliases).distinctBy(String::lowercase), previous.replace || replace)
             }
         }
         return entries.values.toList()
@@ -40,6 +43,18 @@ object Dictionary {
     fun recognitionTerms(words: List<String>): List<String> = parseEntries(words.joinToString("\n"))
         .flatMap { listOf(it.canonical) + it.aliases }
         .distinctBy(String::lowercase)
+
+    /** Rewrites whole-word, case-insensitive matches of "|!" variants to their canonical form. */
+    fun applyReplacements(text: String, words: List<String>): String =
+        parseEntries(words.joinToString("\n"))
+            .filter { it.replace && it.aliases.isNotEmpty() }
+            .flatMap { entry -> entry.aliases.map { it to entry.canonical } }
+            .sortedByDescending { it.first.length }
+            .fold(text) { result, (alias, canonical) ->
+                val pattern = alias.split(Regex("\\s+")).joinToString("\\s+", transform = Regex::escape)
+                Regex("(?iu)(?<![\\p{L}\\p{N}])$pattern(?![\\p{L}\\p{N}])")
+                    .replace(result, Regex.escapeReplacement(canonical))
+            }
 
     /** Adds the selected text as a single canonical phrase, preserving punctuation. */
     fun withSelectedText(words: List<String>, selectedText: String?): List<String> {

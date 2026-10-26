@@ -203,8 +203,8 @@ You can combine commands: %1$s, translate to Italian and turn it into a list. Th
     <string name="dictionary_title">Custom dictionary</string>
     <string name="dictionary_summary">Help recognize and write names, acronyms, and specialized terms during dictation and cleanup</string>
     <string name="dictionary_word_count">%1$d words</string>
-    <string name="dictionary_input_hint">One entry per line. Example: OpenWhispr | open whisper, open wisper</string>
-    <string name="dictionary_saved_local_message">The dictionary helps recognize and write names, acronyms, and specialized terms during dictation and cleanup. The form before | is the final spelling; variants after | are pronunciation and recognition hints only. The dictionary stays active with custom instructions. Older one-term lines still work. Example: OpenWhispr | open whisper, open wisper.</string>
+    <string name="dictionary_input_hint">One entry per line. Example: OpenWhispr | open whisper, open wisper. Use |! to always replace: Katharine |! Catherine</string>
+    <string name="dictionary_saved_local_message">The dictionary helps recognize and write names, acronyms, and specialized terms during dictation and cleanup. The form before | is the final spelling; variants after | are pronunciation and recognition hints only. Write |! instead of | to always replace the variants with the final spelling, for example Katharine |! Catherine. The dictionary stays active with custom instructions. Older one-term lines still work. Example: OpenWhispr | open whisper, open wisper.</string>
 
     <!-- Strings for the actionable status row, update dialog and cleanup feedback -->
     <string name="about_current_version">You\'re on v%1$s · tap to check</string>

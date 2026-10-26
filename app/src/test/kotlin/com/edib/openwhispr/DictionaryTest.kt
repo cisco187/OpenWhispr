@@ -59,4 +59,17 @@ class DictionaryTest {
             file.delete()
         }
     }
+
+    @Test fun replaceMarkerRoundTripsAndOnlyItsEntriesAreReplaced() {
+        assertEquals(listOf("Katharine |! Catherine, Kathryn"), Dictionary.parse("Katharine |!Catherine, Kathryn"))
+        val words = listOf("Katharine |! Catherine", "OpenWhispr | open whisper")
+        assertEquals(
+            "Katharine said hi to Katharine. Catherines and open whisper stay.",
+            Dictionary.applyReplacements("Catherine said hi to CATHERINE. Catherines and open whisper stay.", words),
+        )
+    }
+
+    @Test fun replacementMatchesMultiWordVariantsAcrossSpacing() {
+        assertEquals("Use OpenWhispr now", Dictionary.applyReplacements("Use open   whisper now", listOf("OpenWhispr |! open whisper")))
+    }
 }

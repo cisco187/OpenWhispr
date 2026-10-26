@@ -41,7 +41,7 @@ class ModelDownloaderTest {
     }
 
     @Test fun `catalog has expected structure and only the Parakeet transducer supports hotwords`() {
-        assertEquals(4, MODEL_CATALOG.size)
+        assertEquals(6, MODEL_CATALOG.size)
         assertTrue(MODEL_CATALOG.any { it.recommended })
         assertTrue(MODEL_CATALOG.all { it.archive.startsWith("sherpa-onnx-") })
         assertTrue(MODEL_CATALOG.all { it.sizeMb > 0 })
@@ -49,7 +49,7 @@ class ModelDownloaderTest {
             listOf("sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"),
             MODEL_CATALOG.filter { it.hotwordModelingUnit != null }.map { it.archive },
         )
-        assertEquals("cjkchar", MODEL_CATALOG.single { it.hotwordModelingUnit != null }.hotwordModelingUnit)
+        assertEquals("bpe", MODEL_CATALOG.single { it.hotwordModelingUnit != null }.hotwordModelingUnit)
     }
 
     // -- helpers --

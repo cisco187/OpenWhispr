@@ -911,14 +911,15 @@ class WhisperAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun handleTranscriptionResult(text: String?) {
-        if (text.isNullOrBlank()) {
+    private fun handleTranscriptionResult(rawText: String?) {
+        if (rawText.isNullOrBlank()) {
             handler.post {
                 toast(getString(R.string.no_speech_detected))
                 goIdle()
             }
             return
         }
+        val text = Dictionary.applyReplacements(rawText, Dictionary.load(prefs()))
 
         val voiceCommandsEnabled = prefs().getBoolean("voice_commands_enabled", false)
         if (voiceCommandsEnabled) {

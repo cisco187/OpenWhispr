@@ -35,9 +35,10 @@ class LocalTranscriberTest {
     fun `compatible catalog transducer gets modified beam search and canonical plus alias hotwords`() {
         withTempDir { dir ->
             val file = File(dir, "dictionary/hotwords.txt")
+            val tokens = File(dir, "tokens.txt").apply { writeText("<unk> 0\n\u2581Al 1\nain 2\n") }
             val vocabulary = listOf("OpenWhispr | open whisper, open wisper")
             val config = LocalTranscriber.configureHotwords(
-                transducerConfig(), ModelArchitecture.NEMO_TRANSDUCER, transducerModel, vocabulary, file,
+                transducerConfig(tokens.absolutePath), ModelArchitecture.NEMO_TRANSDUCER, transducerModel, vocabulary, file,
             )
 
             LocalTranscriber.writeHotwordsIfConfigured(config, file, vocabulary)
@@ -47,9 +48,10 @@ class LocalTranscriberTest {
             assertEquals(2.0f, config.hotwordsScore, 0.001f)
             assertEquals(4, config.maxActivePaths)
             assertEquals("nemo_transducer", config.modelConfig.modelType)
-            assertEquals("cjkchar", config.modelConfig.modelingUnit)
-            assertEquals("", config.modelConfig.bpeVocab)
+            assertEquals("bpe", config.modelConfig.modelingUnit)
+            assertEquals(File(dir, "dictionary/bpe.vocab").absolutePath, config.modelConfig.bpeVocab)
             assertEquals("OpenWhispr\nopen whisper\nopen wisper", file.readText())
+            assertEquals("<unk> -0\n\u2581Al -1\nain -2", File(config.modelConfig.bpeVocab).readText())
         }
     }
 
@@ -97,10 +99,10 @@ class LocalTranscriberTest {
         }
     }
 
-    private fun transducerConfig() = OfflineRecognizerConfig(
+    private fun transducerConfig(tokens: String = "tokens.txt") = OfflineRecognizerConfig(
         modelConfig = OfflineModelConfig(
             transducer = OfflineTransducerModelConfig("encoder.onnx", "decoder.onnx", "joiner.onnx"),
-            tokens = "tokens.txt",
+            tokens = tokens,
             modelType = "nemo_transducer",
         ),
     )

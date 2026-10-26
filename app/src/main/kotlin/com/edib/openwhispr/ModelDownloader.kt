@@ -35,7 +35,7 @@ val MODEL_CATALOG = listOf(
     Model("Whisper Base", "sherpa-onnx-whisper-base.en",
         199, R.string.model_quality_stars, ModelArchitecture.WHISPER),
     Model("Parakeet 0.6B", "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
-        465, R.string.model_quality_best, ModelArchitecture.NEMO_TRANSDUCER, hotwordModelingUnit = "cjkchar",
+        465, R.string.model_quality_best, ModelArchitecture.NEMO_TRANSDUCER, hotwordModelingUnit = "bpe",
         languages = PARAKEET_V3_LANGUAGES),
     Model("Moonshine Tiny", "sherpa-onnx-moonshine-tiny-en-int8",
         103, R.string.model_quality_fast, ModelArchitecture.MOONSHINE),

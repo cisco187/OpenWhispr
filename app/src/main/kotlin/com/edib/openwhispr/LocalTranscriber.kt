@@ -139,7 +139,7 @@ class LocalTranscriber private constructor(private val recognizer: OfflineRecogn
             ) {
                 throw HotwordConfigurationException("Catalog architecture does not match the detected transducer")
             }
-            if (eligibleModel.hotwordModelingUnit != "cjkchar") {
+            if (eligibleModel.hotwordModelingUnit != "bpe") {
                 throw HotwordConfigurationException("Unsupported hotword modeling unit")
             }
             val transducer = config.modelConfig.transducer
@@ -156,8 +156,9 @@ class LocalTranscriber private constructor(private val recognizer: OfflineRecogn
             config.maxActivePaths = MAX_ACTIVE_PATHS
             config.hotwordsScore = HOTWORDS_SCORE
             config.hotwordsFile = hotwordsFile.absolutePath
-            config.modelConfig.modelingUnit = "cjkchar"
-            config.modelConfig.bpeVocab = ""
+            // "bpe" splits English words into the model's word pieces; "cjkchar" looked words up whole and dropped them.
+            config.modelConfig.modelingUnit = "bpe"
+            config.modelConfig.bpeVocab = bpeVocabFile(hotwordsFile).absolutePath
             return config
         }
 
@@ -176,6 +177,18 @@ class LocalTranscriber private constructor(private val recognizer: OfflineRecogn
                 throw HotwordConfigurationException("Hotword path or dictionary is invalid")
             }
             Dictionary.writeHotwords(hotwordsFile, vocabulary)
+            writeBpeVocab(File(config.modelConfig.tokens), File(config.modelConfig.bpeVocab))
+        }
+
+        private fun bpeVocabFile(hotwordsFile: File) = File(hotwordsFile.parentFile, "bpe.vocab")
+
+        /** The model ships only tokens.txt ("piece id"); SentencePiece BPE scores a piece as -id. */
+        internal fun writeBpeVocab(tokens: File, vocab: File) {
+            vocab.parentFile?.mkdirs()
+            vocab.writeText(tokens.readLines().filter(String::isNotBlank).joinToString("\n") { line ->
+                val (piece, id) = line.trim().split(Regex("\\s+"), limit = 2)
+                "$piece -$id"
+            })
         }
 
         private fun withoutHotwords(config: OfflineRecognizerConfig): OfflineRecognizerConfig {
