@@ -38,6 +38,8 @@ android {
     }
 
     buildTypes {
+        // Local build installs next to the official app (different signing key).
+        debug { applicationIdSuffix = ".dev" }
         release {
             signingConfig = signingConfigs.getByName("release")
         }
