@@ -60,6 +60,8 @@
     <string name="language_keep_current">Garder l\'actuel</string>
     <string name="later">Plus tard</string>
     <string name="update">Mettre à jour</string>
+    <string name="rebuild_needed">Recompilation nécessaire</string>
+    <string name="rebuild_needed_message">Ceci est une version de développement locale. Fusionnez la nouvelle version dans votre branche et recompilez-la pour la mettre à jour.</string>
     <string name="command_examples">Exemples de commandes</string>
     <string name="system_default">Langue de l’appareil</string>
     <string name="unknown_version">Inconnue</string>

@@ -924,6 +924,9 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 if (info != null) {
+                    // The official .apk installs as the release package, not this
+                    // locally built .dev copy, so a dev build has to be rebuilt instead.
+                    val devBuild = packageName.endsWith(".dev")
                     android.app.AlertDialog.Builder(this)
                         .setTitle(R.string.update_available)
                         .setMessage(
@@ -936,7 +939,12 @@ class MainActivity : AppCompatActivity() {
                                 )
                             }
                         )
-                        .setPositiveButton(getString(R.string.update)) { _, _ -> downloadAndInstallUpdate(info) }
+                        .apply {
+                            if (devBuild) setPositiveButton(getString(R.string.rebuild_needed)) { _, _ ->
+                                toast(getString(R.string.rebuild_needed_message))
+                            }
+                            else setPositiveButton(getString(R.string.update)) { _, _ -> downloadAndInstallUpdate(info) }
+                        }
                         // [security] Full release page (complete changelog) before deciding.
                         .setNeutralButton(getString(R.string.view_on_github)) { _, _ -> openReleasePage(info.url) }
                         .setNegativeButton(getString(R.string.later), null)
