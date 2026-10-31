@@ -5,8 +5,8 @@ PHONE_HOST ?= pixel-5
 SSH_PORT   ?= 8022
 APK        := app/build/outputs/apk/debug/app-debug.apk
 
-export JAVA_HOME := /opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
-export ANDROID_HOME := $(HOME)/Library/Android/sdk
+export JAVA_HOME := /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+export ANDROID_HOME := /opt/homebrew/share/android-commandlinetools
 export PATH := $(JAVA_HOME)/bin:$(PATH)
 
 .PHONY: build test install adb-install push-model clean
