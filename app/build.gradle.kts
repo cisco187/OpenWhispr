@@ -31,8 +31,8 @@ android {
         applicationId = "com.edib.openwhispr"
         minSdk = 30
         targetSdk = 35
-        versionCode = 40
-        versionName = "4.0.0"
+        versionCode = 46
+        versionName = "4.0.6"
 
         ndk { abiFilters += "arm64-v8a" }
     }
