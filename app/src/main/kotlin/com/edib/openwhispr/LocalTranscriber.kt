@@ -117,7 +117,11 @@ class LocalTranscriber private constructor(private val recognizer: OfflineRecogn
             if (detected.architecture == ModelArchitecture.WHISPER && model != null && model.languages.size > 1) {
                 detected.config.modelConfig.whisper.language = language
             }
-            return configureHotwords(detected.config, detected.architecture, model, vocabulary, hotwordsFile)
+            // Hotword mode is off: its modified_beam_search returns blank text for some clear
+            // recordings that greedy_search transcribes. The dictionary still drives
+            // replacements and cleanup. To restore: return configureHotwords(detected.config,
+            // detected.architecture, model, vocabulary, hotwordsFile)
+            return withoutHotwords(detected.config)
         }
 
         internal fun configureHotwords(
